@@ -38,6 +38,16 @@ def test_lp_is_an_upper_bound_of_the_integer_optimum_on_small_instances():
         assert lp >= opt - 0.01 and opt >= 0.95 * lp, seed          # opt ist auf Tausendstel gerundet (CP-SAT rechnet ganzzahlig)
 
 
+def test_lp_equals_the_enumerated_integer_optimum_on_the_small_instances():
+    """README und App: auf diesen 20 Instanzen sind LP-Wert und ganzzahliges Optimum gleich (alle 2^14 Auswahlen mit den ungerundeten Werten)."""
+    subsets = ((np.arange(2 ** 14)[:, None] >> np.arange(14)) & 1).astype(float)
+    for seed in range(20):
+        A_, r, b, _ = make_instance(3, 14, 0.5, seed)
+        lp, _ = A.lp_opt(A_, r, b)
+        best = (subsets[np.all(subsets @ A_.T <= b + 1e-9, axis=1)] @ r).max()
+        assert lp == pytest.approx(best, rel=1e-9), seed
+
+
 def dual_lp_value(A_, r, b):
     """min b·p + Σ s  unter  Aᵀp + s ≥ r,  p, s ≥ 0, getrennt vom Primalen formuliert."""
     d, n = A_.shape

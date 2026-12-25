@@ -9,6 +9,7 @@ import pytest
 import ola_algorithm as A
 import ola_constants as C
 import ola_evaluation as ev
+from ola_scenario import make_instance
 
 TOL = 1.5e-3
 
@@ -86,6 +87,19 @@ def test_order_findings():
     assert asc01["exponentiell"] == max(asc01[r] for r in ("FCFS", "Preislernen", "exponentiell")) and asc01["FCFS"] < 0.16
     rnd = [r for r in rows if r["Reihenfolge"] == "zufällig"]
     assert all(r["Preislernen"] > r["exponentiell"] and r["Preislernen"] > r["FCFS"] for r in rnd)
+
+
+def test_two_leg_share_and_descending_order_away_from_the_table():
+    """README: bei vier Strecken nutzen 3/8 der Buchungen im Erwartungswert zwei; Preislernen in absteigender Reihenfolge abseits der Tabelle."""
+    share = [float((make_instance(C.DEFAULT_D, 4000, C.DEFAULT_KN, s)[0].sum(axis=0) == 2).mean()) for s in C.SWEEP_SEEDS]
+    assert sum(share) / len(share) == pytest.approx(3 / 8, abs=0.01)
+
+    def learn(d, n, kn):
+        return ev._mean_fractions(d, n, kn, "absteigend", rules=("Preislernen",))["Preislernen"]
+
+    assert learn(4, 1000, 1.0) == pytest.approx(0.229, abs=TOL)
+    assert [learn(8, n, 0.3) for n in (100, 200, 400)] == pytest.approx([0.376, 0.085, 0.037], abs=TOL)
+    assert learn(4, 100, 0.3) == pytest.approx(0.065, abs=TOL)
 
 
 # --- Experimente 2 bis 5 -----------------------------------------------------------------------------------------------------------------

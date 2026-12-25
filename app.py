@@ -79,7 +79,7 @@ with st.container(key="kopf"):
 st.markdown(
     """
 **Viertes Stück der Reihe „Online-Algorithmen“** (Entscheiden ohne Kenntnis der Zukunft). Buchungen für Laderaum auf den **Teilstrecken eines Netzes** kommen nacheinander; jede wird **sofort angenommen oder abgelehnt**, solange der Platz auf allen ihren Strecken reicht.
-Wer **Preise** für den knappen Platz kennt, entscheidet fast optimal: Er nimmt an, was mehr wert ist als der Platz kostet. Hier kennt man die Preise nicht.
+Wer **Preise** für den knappen Platz kennt, nimmt an, was mehr wert ist als der Platz kostet; in Experiment 1 erreicht das im Mittel 0,98 bis 1,00 des Optimums. Online kennt man die Preise nicht.
 Gemessen wird am **LP-Optimum der ganzen Folge** (obere Schranke des Optimums); was die Regeln erreichen, ist ein Anteil davon.
 
 Weiter unten: die **Kernfrage**, fünf Experimente (**Knappheit und Reihenfolge**, **wachsende Buchungszahl**, **mehr Teilstrecken**, **Schrittweite**, **eine Strecke gegen die Garantie**), **🚧 Wo die Annahmen enden**, **⚠️ Annahmen, Grenzen und bekannte Probleme** und **📐 Mathematische Formulierung**.
@@ -216,9 +216,9 @@ st.markdown(
 with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
     st.markdown(
         f"""
-**Annahmen.** Der Wert je Einheit ist gleichverteilt zwischen {C.LO:g} und {C.HI:g} (U/L = {C.HI / C.LO:g}), {C.TWO_LEG_SHARE * 100:.0f} % der Buchungen nutzen zwei Strecken; der Wert einer Buchung ist der Wert je Einheit mal Zahl der Strecken. Die Kapazität je Strecke ist der Anteil „Knappheit“ der Nachfrage dieser Strecke (abgerundet, mindestens 1). Das **LP-Optimum** ist eine obere Schranke des ganzzahligen Optimums; auf kleinen Instanzen fiel beides zusammen oder lag weniger als 0,002 % auseinander, im Allgemeinen ist ein Abstand möglich. Die Anteile sind deshalb **untere Schranken** der wahren Anteile.
+**Annahmen.** Der Wert je Einheit ist gleichverteilt zwischen {C.LO:g} und {C.HI:g} (U/L = {C.HI / C.LO:g}), für {C.TWO_LEG_SHARE * 100:.0f} % der Buchungen wird eine zweite Strecke gezogen (trifft sie die erste, bleibt es bei einer: bei vier Strecken nutzen im Erwartungswert 3/8 der Buchungen zwei Strecken); der Wert einer Buchung ist der Wert je Einheit mal Zahl der Strecken. Die Kapazität je Strecke ist der Anteil „Knappheit“ der Nachfrage dieser Strecke (abgerundet, mindestens 1). Das **LP-Optimum** ist eine obere Schranke des ganzzahligen Optimums; auf 20 kleinen Instanzen (3 Strecken, 14 Buchungen) waren beide gleich, im Allgemeinen ist ein Abstand möglich. Die Anteile sind deshalb **untere Schranken** der wahren Anteile.
 
-**Grenzen.** Die Demo ist nur an erfundenen Buchungen geprüft. Die Regeln sind **vereinfachte Fassungen in der Art** der genannten Arbeiten, ohne deren bewiesene Konstanten. Die Garantie 1/(ln(U/L) + 1) gilt in der Quelle für **eine** Ressource; für mehrere Strecken ist kein geprüfter Wert bekannt, und die App behauptet keinen. Preislernen lehnt die ersten {C.LEARN_START * 100:.0f} % der Buchungen ab, solange es lernt. Die Experimente laufen über {len(C.SWEEP_SEEDS)} feste Seeds und sind Mittelwerte.
+**Grenzen.** Die Demo ist nur an erfundenen Buchungen geprüft. Die lernenden Regeln und die Preisfunktion im Netz sind **vereinfachte Fassungen in der Art** der genannten Arbeiten, für die deren Sätze nicht gelten. Die Garantie 1/(ln(U/L) + 1) gilt in der Quelle für **eine** Ressource und Buchungen, die sehr klein gegen die Kapazität sind; für mehrere Strecken gibt es hier keinen geprüften Wert, und die App behauptet keinen. Preislernen lehnt die ersten {C.LEARN_START * 100:.0f} % der Buchungen ab, solange es lernt. Die Experimente laufen über {len(C.SWEEP_SEEDS)} feste Seeds und sind Mittelwerte.
 
 **Bekannte Probleme und Unsicherheiten.** Bei reichlich Platz (Knappheit 1) lehnen die Preisregeln einzelne Buchungen ohne Not ab, FCFS ist dort optimal. Die Schattenpreise der LP sind nicht immer eindeutig; die Orakel-Preise nehmen eine Lösung des Solvers.
         """
@@ -241,13 +241,13 @@ with st.expander("📐 Mathematische Formulierung"):
 
 **Referenz (LP).** $\max \sum_j r_j x_j$ unter $\sum_j a_{{ij}} x_j \le b_i$ und $0 \le x_j \le 1$. Das duale Programm: $\min \sum_i b_i p_i + \sum_j s_j$ unter $s_j \ge r_j - \sum_i a_{{ij}} p_i$, $s_j, p_i \ge 0$. Bei den optimalen Preisen $p$ gilt: Buchung $j$ wird gewählt, wenn $r_j > \sum_i a_{{ij}} p_i$.
 
-**Preislernen.** Nach $k$ Buchungen löst die Regel die LP auf diesen $k$ Buchungen mit den Kapazitäten $b_i \tfrac{{k}}{{n}} (1 - \varepsilon_k)$, $\varepsilon_k = \sqrt{{\ln d / k}}$, nimmt die Schattenpreise und erneuert sie bei $2k$.
+**Preislernen.** Nach $k$ Buchungen löst die Regel die LP auf diesen $k$ Buchungen mit den Kapazitäten $b_i \tfrac{{k}}{{n}} (1 - \varepsilon_k)$, $\varepsilon_k = \sqrt{{\ln \max(d, 2) / k}}$, nimmt die Schattenpreise und erneuert sie bei $2k$.
 
 **Dual-Gradient.** $p \leftarrow \max(0,\; p - \eta(\rho - a_j x_j))$ mit $\rho_i = b_i / n$ und $\eta = f \cdot U/\sqrt{{n}}$ ($U = {C.HI:g}$, $f$ der Faktor aus Experiment 4); $x_j = 1$, wenn $r_j > a_j \cdot p$.
 
-**Exponentielle Preisfunktion.** Preis je Einheit bei Auslastung $z \in [0, 1]$: $\psi(z) = \tfrac{{L}}{{e}} \left(\tfrac{{U e}}{{L}}\right)^z$, mit $L = {C.LO:g}$, $U = {C.HI:g}$; $j$ wird angenommen, wenn $r_j \ge \sum_i a_{{ij}}\, \psi(z_i)$. Für **eine** Ressource erreicht sie im schlechtesten Fall mindestens den Anteil $1/(\ln(U/L) + 1)$ des Optimums ({A.exp_guarantee():.3f} bei $U/L = {C.HI / C.LO:g}$).
+**Exponentielle Preisfunktion.** Preis je Einheit bei Auslastung $z \in [0, 1]$: $\psi(z) = \tfrac{{L}}{{e}} \left(\tfrac{{U e}}{{L}}\right)^z$, mit $L = {C.LO:g}$, $U = {C.HI:g}$; $j$ wird angenommen, wenn $r_j \ge \sum_i a_{{ij}}\, \psi(z_i)$. Für **eine** Ressource erreicht sie im schlechtesten Fall mindestens den Anteil $1/(\ln(U/L) + 1)$ des Optimums ({A.exp_guarantee():.3f} bei $U/L = {C.HI / C.LO:g}$), wenn jede Buchung sehr klein gegen die Kapazität ist. Nimmt eine Buchung den Anteil $\epsilon$ der Kapazität ein, ist der Anteil noch durch $(Ue/L)^{{\epsilon}}$ zu teilen.
 
-**Literatur (nicht nachgebaut; Auszüge per Websuche gesehen, Volltexte nicht eingesehen).** S. Agrawal, Z. Wang, Y. Ye: *A Dynamic Near-Optimal Algorithm for Online Linear Programming* (arXiv 0911.2974). S. Balseiro, H. Lu, V. Mirrokni: *The Best of Many Worlds: Dual Mirror Descent for Online Allocation Problems* (arXiv 2011.10124). N. Buchbinder, J. Naor: *The Design of Competitive Online Algorithms via a Primal-Dual Approach* (2009). Y. Zhou, D. Chakrabarty, R. Lukose: *Budget Constrained Bidding in Keyword Auctions and Online Knapsack Problems* (WWW 2008). Die Regeln hier sind vereinfachte Fassungen in der Art dieser Arbeiten; belegt sind die Zahlen durch vollständiges Durchrechnen der Folgen.
+**Literatur.** S. Agrawal, Z. Wang, Y. Ye: *A Dynamic Near-Optimal Algorithm for Online Linear Programming* (arXiv 0911.2974; Preise auf der bisherigen Folge lernen, bei Verdopplung erneuern; Sätze für zufällige Reihenfolge und große Kapazitäten). S. Balseiro, H. Lu, V. Mirrokni: *The Best of Many Worlds: Dual Mirror Descent for Online Allocation Problems* (arXiv 2011.10124; Algorithmus 1). D. Chakrabarty, Y. Zhou, R. Lukose: *Online Knapsack Problems* (Autorenfassung; Schwellenfunktion und Satz 2.1 für eine Ressource und kleine Buchungen). Die Regeln hier sind nicht nachgebaut, sondern eigene vereinfachte Fassungen; die Zahlen der App stammen aus dem Durchrechnen der Folgen.
         """
     )
 

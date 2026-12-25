@@ -44,7 +44,7 @@ def exp_price(z: float) -> float:
 
 
 def exp_guarantee(lo: float = C.LO, hi: float = C.HI) -> float:
-    """Garantie der verteilungsfreien Preisfunktion für EINE Ressource: Anteil des Optimums 1/(ln(U/L) + 1) (Zhou/Chakrabarty/Lukose, Auszug)."""
+    """Garantie der verteilungsfreien Preisfunktion für EINE Ressource und sehr kleine Buchungen: Anteil des Optimums 1/(ln(U/L) + 1) (Chakrabarty/Zhou/Lukose, Online Knapsack Problems, Satz 2.1)."""
     return 1.0 / (math.log(hi / lo) + 1.0)
 
 

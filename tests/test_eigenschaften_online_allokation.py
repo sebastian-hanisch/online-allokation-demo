@@ -78,7 +78,7 @@ def test_learning_fails_when_the_beginning_is_untypical():
 
 
 def test_exponential_rule_is_never_worse_than_a_third_of_the_lp_on_one_resource_in_the_worst_order():
-    # Garantie 1/(ln(U/L) + 1) = 0,303 für eine Ressource (Auszug einer Quelle); die Messung liegt nur wenig darüber
+    # Garantie 1/(ln(U/L) + 1) = 0,303 für eine Ressource (Chakrabarty/Zhou/Lukose, Satz 2.1, für sehr kleine Buchungen); die Messung liegt nur wenig darüber
     for seed in range(6):
         for kn in (0.1, 0.3, 0.6):
             A_, r, b, u = make_instance(1, 1000, kn, seed)
