@@ -86,6 +86,19 @@ Weiter unten: die **Kernfrage**, fünf Experimente (**Knappheit und Reihenfolge*
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/buchung-annehmen-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Anfragen für Laderaum kommen nacheinander, und jede wird **sofort angenommen oder abgelehnt**, ohne die späteren zu kennen. Hilfreich ist ein **Mindestpreis** je Teilstrecke: Angenommen wird, was mehr bietet, als der belegte Platz wert ist. Den richtigen Preis kennt man erst, wenn alle Anfragen da sind. Die Demo vergleicht, wie man ihn unterwegs findet: aus dem Anfang lernen, nach dem Verbrauch nachsteuern oder mit der Füllung verteuern. Als Vergleich dient die Regel, die alles annimmt, was noch passt.
+
+Sehr viel hängt an der Reihenfolge: Ist der Anfang untypisch, lernt das Verfahren falsche Preise. Alle Anfragen sind erfunden, und die Verfahren sind vereinfacht.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/buchung-annehmen-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert Online-Allokation", expanded=True):
     st.markdown(
         """
@@ -227,6 +240,23 @@ with st.expander("⚠️ Annahmen, Grenzen und bekannte Probleme"):
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/buchung-annehmen-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind Teilstrecken mit begrenztem Platz und Buchungsanfragen, die nacheinander eintreffen und jeweils einen Wert und die benötigten Strecken haben. Gesucht ist eine Regel, die jede Anfrage sofort annimmt oder ablehnt und dabei einen möglichst großen Gesamtwert erreicht.
+
+| Symbol | Bedeutung |
+|---|---|
+| $d$, $n$ | Zahl der Teilstrecken und der Anfragen |
+| $b_i$ | Platz auf der Strecke $i$ |
+| $r_j$, $a_{ij}$ | Wert der Anfrage $j$ und ob sie Strecke $i$ braucht (0 oder 1) |
+| $x_j$ | Annahme der Anfrage $j$ (0 oder 1) |
+| $p_i$ | Preis eines Platzes auf der Strecke $i$ |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/buchung-annehmen-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         rf"""
 **Lesehilfe.** Gegeben sind $d$ Strecken mit Kapazitäten $b_i$ und $n$ Buchungen $j$ mit Wert $r_j$ und Verbrauch $a_{{ij}} \in \{{0, 1\}}$, die nacheinander eintreffen und sofort angenommen oder abgelehnt werden. Gesucht ist ein möglichst großer Gesamtwert.
